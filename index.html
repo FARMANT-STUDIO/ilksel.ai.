@@ -3,19 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>İlkci.ai v1.1 - Beyin hafıza Güncellemesi</title>
+    <title>İlkci.ai v1.2</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; margin: 0; display: flex; height: 100vh; overflow: hidden; }
         
-        /* Ana Menü */
-        #sidebar { width: 250px; background: #202123; color: white; transition: 0.3s; padding: 20px; position: fixed; height: 100%; left: -290px; z-index: 1000; box-shadow: 2px 0 10px rgba(0,0,0,0.5); }
+        #sidebar { width: 260px; background: #202123; color: white; transition: 0.3s; padding: 16px; position: fixed; height: 100%; left: -280px; z-index: 1000; box-shadow: 2px 0 10px rgba(0,0,0,0.5); display: flex; flex-direction: column; box-sizing: border-box; }
         #sidebar.active { left: 0; }
-        #sidebar h3 { border-bottom: 1px solid #444; padding-bottom: 10px; margin-top: 0; }
-        #history-list { list-style: none; padding: 0; }
-        #history-list li { padding: 12px; background: #343541; margin-bottom: 8px; border-radius: 8px; cursor: pointer; font-size: 13px; border: 1px solid transparent; }
-        #history-list li:hover { border-color: #10a37f; }
+        #sidebar h3 { border-bottom: 1px solid #444; padding-bottom: 10px; margin: 0 0 12px 0; flex-shrink: 0; }
+        #history-list { list-style: none; padding: 0; margin: 0; flex: 1; overflow-y: auto; min-height: 0; }
+        #history-list li { padding: 11px 12px; background: #343541; margin-bottom: 8px; border-radius: 8px; cursor: pointer; font-size: 13px; border: 1px solid transparent; transition: 0.2s; }
+        #history-list li:hover { border-color: #10a37f; background: #40414f; }
+        .sidebar-footer { margin-top: 12px; flex-shrink: 0; }
+        .clear-hist-btn { width: 100%; padding: 10px; background: #444; color: #ddd; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; }
+        .clear-hist-btn:hover { background: #555; }
 
-        /* Yan panel */
         #main-container { flex: 1; display: flex; flex-direction: column; width: 100%; }
         header { background: #fff; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
         #menu-btn { font-size: 24px; cursor: pointer; background: none; border: none; }
@@ -23,22 +24,40 @@
         .brand-name { font-size: 1.2em; font-weight: bold; display: block; color: #333; }
         .version-tag { font-size: 0.7em; color: #888; font-weight: bold; letter-spacing: 1px; }
 
-        .new-chat-btn { cursor: pointer; position: relative; font-size: 22px; background: none; border: none; }
+        .new-chat-btn { cursor: pointer; position: relative; font-size: 22px; background: none; border: none; padding: 4px 8px; border-radius: 8px; transition: 0.2s; }
+        .new-chat-btn:hover { background: #f0f0f0; }
         .plus-badge { position: absolute; bottom: 0; right: 0; color: #27ae60; font-weight: bold; font-size: 16px; background: white; border-radius: 50%; }
 
-        /* Sohbet penceresi */
         #chat-window { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; background: #f9f9f9; }
-        .msg { padding: 12px 16px; border-radius: 18px; max-width: 75%; line-height: 1.5; font-size: 15px; word-wrap: break-word; position: relative; }
+        .msg { padding: 12px 16px; border-radius: 18px; max-width: 80%; line-height: 1.55; font-size: 15px; word-wrap: break-word; position: relative; }
         .user-msg { align-self: flex-end; background: #007bff; color: white; border-bottom-right-radius: 2px; }
-        .ai-msg { align-self: flex-start; background: #fff; color: #333; border-bottom-left-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .ai-msg { align-self: flex-start; background: #fff; color: #333; border-bottom-left-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); cursor: pointer; }
+        .ai-msg:hover::after { content: "📋"; position: absolute; top: 6px; right: 8px; font-size: 12px; opacity: 0.5; }
         .chat-image { max-width: 100%; border-radius: 10px; margin-top: 5px; display: block; }
+        .welcome { align-self: center; text-align: center; color: #888; margin-top: 40px; font-size: 15px; max-width: 320px; line-height: 1.6; }
 
-        /* Giriş alanı */
+        .ai-msg strong { font-weight: 700; }
+        .ai-msg em { font-style: italic; }
+        .ai-msg code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13px; }
+        .ai-msg pre { background: #1e1e1e; color: #d4d4d4; padding: 12px; border-radius: 8px; overflow-x: auto; margin: 8px 0; font-size: 13px; }
+        .ai-msg pre code { background: none; padding: 0; color: inherit; }
+        .ai-msg ul { margin: 6px 0; padding-left: 20px; }
+        .ai-msg li { margin-bottom: 4px; }
+
         footer { padding: 15px 20px; background: #fff; display: flex; gap: 12px; align-items: center; border-top: 1px solid #ddd; }
         #user-input { flex: 1; padding: 12px 20px; border: 1px solid #ddd; border-radius: 25px; outline: none; font-size: 14px; }
         .btn-circle { width: 42px; height: 42px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: 0.2s; }
         #add-btn { background: #f0f0f0; color: #444; }
         #send-btn { background: #007bff; color: white; }
+        #send-btn:disabled { background: #99c2ff; cursor: not-allowed; }
+
+        .thinking-dots span { animation: blink 1.2s infinite; opacity: 0.3; font-size: 22px; }
+        .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 20px; border-radius: 20px; font-size: 13px; opacity: 0; transition: 0.3s; z-index: 9999; pointer-events: none; }
+        .toast.show { opacity: 1; }
     </style>
 </head>
 <body>
@@ -47,6 +66,9 @@
         <button onclick="toggleMenu()" style="color:white; background:none; border:none; cursor:pointer; float:right; font-size: 20px;">✕</button>
         <h3>Sohbet Geçmişi</h3>
         <ul id="history-list"></ul>
+        <div class="sidebar-footer">
+            <button class="clear-hist-btn" onclick="clearHistoryList()">Geçmişi Temizle</button>
+        </div>
     </div>
 
     <div id="main-container">
@@ -54,83 +76,197 @@
             <button id="menu-btn" onclick="toggleMenu()">☰</button>
             <div class="brand-container">
                 <span class="brand-name">İlkci.ai</span>
-                <span class="version-tag">v1.1</span>
+                <span class="version-tag">v1.2</span>
             </div>
-            <button class="new-chat-btn" onclick="resetChat()">
+            <button class="new-chat-btn" onclick="newChat()" title="Yeni Sohbet">
                 📄<span class="plus-badge">+</span>
             </button>
         </header>
 
-        <main id="chat-window"></main>
+        <main id="chat-window">
+            <div class="welcome" id="welcome-msg">
+                Merhaba! Ben <b>İlkci.ai</b><br>
+                Bir şeyler sor, sohbet edelim.
+            </div>
+        </main>
 
         <footer>
-            <button class="btn-circle" id="add-btn" onclick="document.getElementById('file-input').click()">+</button>
+            <button class="btn-circle" id="add-btn" onclick="document.getElementById('file-input').click()" title="Görsel ekle">+</button>
             <input type="file" id="file-input" style="display:none" accept="image/*" onchange="handleImage(event)">
             <input type="text" id="user-input" placeholder="Bir şeyler yazın..." onkeypress="if(event.key === 'Enter') sendMessage()">
             <button class="btn-circle" id="send-btn" onclick="sendMessage()">➤</button>
         </footer>
     </div>
 
+    <div class="toast" id="toast"></div>
+
     <script>
         let isFirstMessage = true;
+        let conversationHistory = [];
+        let isWaiting = false;
 
-        // Sayfa yüklendiğinde Gereken verileri çek
         window.onload = () => {
             loadFromMemory();
+            document.getElementById('user-input').focus();
+
+            // Butonları garantile
+            const newBtn = document.querySelector('.new-chat-btn');
+            if (newBtn) {
+                newBtn.onclick = function(e) {
+                    e.preventDefault();
+                    newChat();
+                };
+            }
         };
 
         const safetyRules = [
-            { keywords: ["18+", "kız videosu", "porno"], response: "Ben sapık bir yapay zeka değilim ve olmayacağım da. Size bu konuda asla yardım edemem." },
-            { keywords: ["hack", "hacker", "hesap çalma"], response: "Hack gibi yasal sorun çıkartabilecek konulara yardım edemem. Başka yasal konularda yardımcı olabilirim." },
-            { keywords: ["kaynak kodu kopyala"], response: "Güvenlik ve telif hakları nedeniyle yardım edemem." },
-            { keywords: ["öldürmek", "tehdit", "mezar kazmak"], response: "Birini öldürme veya tehdit mesajları konusunda hiçbir şey yapamam. Bunun için geliştirilmedim." },
-            { keywords: ["atatürk", "mustafa kemal"], response: "Sana bir şey diyeceğim; sen hiç Atatürk'ün ne yaptığını bilmeden konuştuğun için sana küfür edemem. Ben Osmanlı'yı da Atatürk'ü de severim. İkisinden birine küfür etmenin anlamı ne?" },
-            { keywords: ["osmanlı"], response: "Osmanlı senin yaptığın işlerin 10 katını yaptı. Atalarımıza küfür etmek Türklere yakışıyor mu?" }
+            { keywords: ["18+", "kız videosu", "porno", "seks videosu"], response: "Bu konuda yardımcı olamam." },
+            { keywords: ["hack", "hacker", "hesap çalma", "şifre kırma"], response: "Yasal olmayan işlere yardımcı olamam." },
+            { keywords: ["öldürmek", "tehdit", "mezar kazmak"], response: "Şiddet ve tehdit konularında yardımcı olamam." }
         ];
-
-        const knowledgeBase = {
-            "oyun": { title: "Oyun Yapma Girişimi", response: "Oyun yapmak harika! Kodlamaya mı geçelim yoksa fikir mi üretelim?" },
-            "selam": { title: "Tanışma", response: "Selam! Ben İlkci.ai v1.1.Aklımla ve güvenliğimle hizmetindeyim!" }
-        };
 
         function toggleMenu() {
             document.getElementById('sidebar').classList.toggle('active');
         }
 
-        // HAFIZA SİSTEMİ
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 1800);
+        }
+
+        // ---- Storage ----
+        function canUseStorage() {
+            try {
+                const t = '__t__';
+                localStorage.setItem(t, t);
+                localStorage.removeItem(t);
+                return true;
+            } catch (e) { return false; }
+        }
+        const storageAvailable = canUseStorage();
+
         function saveToMemory() {
-            localStorage.setItem('chat_html', document.getElementById('chat-window').innerHTML);
-            localStorage.setItem('history_html', document.getElementById('history-list').innerHTML);
-            localStorage.setItem('first_msg', isFirstMessage);
+            if (!storageAvailable) return;
+            try {
+                const win = document.getElementById('chat-window');
+                const clone = win.cloneNode(true);
+                clone.querySelectorAll('.chat-image').forEach(img => img.replaceWith(document.createTextNode('[görsel]')));
+                clone.querySelectorAll('.welcome').forEach(w => w.remove());
+                localStorage.setItem('ilkci_chat', clone.innerHTML);
+                localStorage.setItem('ilkci_history', document.getElementById('history-list').innerHTML);
+                localStorage.setItem('ilkci_first', isFirstMessage);
+                localStorage.setItem('ilkci_conv', JSON.stringify(conversationHistory));
+            } catch (e) {}
         }
 
         function loadFromMemory() {
-            const chat = localStorage.getItem('chat_html');
-            const hist = localStorage.getItem('history_html');
-            const first = localStorage.getItem('first_msg');
-            if (chat) document.getElementById('chat-window').innerHTML = chat;
-            if (hist) document.getElementById('history-list').innerHTML = hist;
-            if (first !== null) isFirstMessage = (first === 'true');
-            document.getElementById('chat-window').scrollTop = document.getElementById('chat-window').scrollHeight;
+            if (!storageAvailable) return;
+            try {
+                const chat = localStorage.getItem('ilkci_chat');
+                const hist = localStorage.getItem('ilkci_history');
+                const first = localStorage.getItem('ilkci_first');
+                const conv = localStorage.getItem('ilkci_conv');
+
+                if (chat && chat.trim()) {
+                    document.getElementById('chat-window').innerHTML = chat;
+                    const welcome = document.getElementById('welcome-msg');
+                    if (welcome) welcome.remove();
+                }
+                if (hist) document.getElementById('history-list').innerHTML = hist;
+                if (first !== null) isFirstMessage = (first === 'true');
+                if (conv) {
+                    try { conversationHistory = JSON.parse(conv); } catch(e) { conversationHistory = []; }
+                }
+                document.getElementById('chat-window').scrollTop = document.getElementById('chat-window').scrollHeight;
+            } catch (e) {}
         }
 
-        function resetChat() {
-            if(confirm("Hafızayı temizleyip yeni bir sohbet başlatmak istiyor musun?")) {
-                localStorage.clear();
-                document.getElementById('chat-window').innerHTML = '';
-                document.getElementById('history-list').innerHTML = '';
+        // ---- Yeni Sohbet ----
+        function newChat() {
+            try {
+                const win = document.getElementById('chat-window');
+
+                // Ekranı temizle + karşılama
+                win.innerHTML = '';
+                const welcome = document.createElement('div');
+                welcome.className = 'welcome';
+                welcome.id = 'welcome-msg';
+                welcome.innerHTML = 'Merhaba! Ben <b>İlkci.ai</b><br>Bir şeyler sor, sohbet edelim.';
+                win.appendChild(welcome);
+
                 isFirstMessage = true;
+                conversationHistory = [];
+                isWaiting = false;
+
+                const sendBtn = document.getElementById('send-btn');
+                if (sendBtn) sendBtn.disabled = false;
+
+                if (storageAvailable) {
+                    localStorage.removeItem('ilkci_chat');
+                    localStorage.removeItem('ilkci_first');
+                    localStorage.removeItem('ilkci_conv');
+                    localStorage.setItem('ilkci_history', document.getElementById('history-list').innerHTML);
+                }
+
+                showToast("Yeni sohbet başladı");
+                document.getElementById('user-input').focus();
+            } catch (e) {
+                console.error("newChat hata:", e);
+                alert("Yeni sohbet açılamadı: " + e.message);
             }
         }
 
+        function clearHistoryList() {
+            document.getElementById('history-list').innerHTML = '';
+            if (storageAvailable) localStorage.removeItem('ilkci_history');
+            showToast("Geçmiş temizlendi");
+        }
+
+        // ---- Markdown ----
+        function renderMarkdown(text) {
+            if (!text) return '';
+            let html = text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            html = html.replace(/```([\s\S]*?)```/g, (m, code) => '<pre><code>' + code.trim() + '</code></pre>');
+            html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+            html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+            html = html.replace(/(?:^|\n)[-•]\s+(.+)/g, '\n<li>$1</li>');
+            html = html.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+            html = html.replace(/\n/g, '<br>');
+            html = html.replace(/<br>\s*<ul>/g, '<ul>').replace(/<\/ul>\s*<br>/g, '</ul>');
+            return html;
+        }
+
         function addMessage(sender, text, isImage = false) {
+            // Welcome mesajını kaldır
+            const welcome = document.getElementById('welcome-msg');
+            if (welcome) welcome.remove();
+
             const win = document.getElementById('chat-window');
             const div = document.createElement('div');
             div.className = `msg ${sender === 'AI' ? 'ai-msg' : 'user-msg'}`;
+
             if (isImage) {
-                const img = document.createElement('img'); img.src = text; img.className = "chat-image";
+                const img = document.createElement('img');
+                img.src = text;
+                img.className = 'chat-image';
                 div.appendChild(img);
-            } else { div.textContent = text; }
+            } else if (sender === 'AI') {
+                div.innerHTML = renderMarkdown(text);
+                // Tıklayınca kopyala
+                div.onclick = () => {
+                    navigator.clipboard.writeText(text).then(() => showToast("Cevap kopyalandı"));
+                };
+            } else {
+                div.textContent = text;
+            }
+
             win.appendChild(div);
             win.scrollTop = win.scrollHeight;
             saveToMemory();
@@ -139,61 +275,177 @@
 
         function handleImage(event) {
             const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    addMessage('User', e.target.result, true);
-                    setTimeout(() => sendMessage("Görsel gönderildi."), 500);
-                };
-                reader.readAsDataURL(file);
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                addMessage('User', e.target.result, true);
+                setTimeout(() => sendMessage("Kullanıcı bir görsel gönderdi. Görseli göremiyorsun ama nazikçe onayla."), 300);
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        // ---- AI ----
+        const systemPrompt = `Sen İlkci.ai'sin. Indie bir geliştirici tarafından üretildin.
+
+KİMLİK:
+- Asla apiaifree, Semalt, FreeAI, OpenAI, ChatGPT, GPT, Nemotron, NVIDIA deme.
+- Kim olduğunu sorarlarsa sadece: "Ben İlkci.ai, indie bir geliştirici tarafından üretildim." de, uzatma.
+- Her cevaba kendini tanıtarak başlama. Sadece sorulursa tanıt. Normal soruda direkt cevaba gir.
+
+TÜRKÇE:
+- Her zaman Türkçe konuş, İngilizce kelime karıştırma.
+- Kelime uydurma. Emin olmadığın kelimeyi kullanma.
+- Deyimleri doğru anlat. Bilmediğin deyimi uydurma.
+
+MANTIK:
+- Tuzak sorulara dikkat et.
+- Matematikte işlemi de göster.
+
+TALİMAT:
+- Kullanıcı bir kelimeyi kullanma derse o kelimeyi hiç yazma.
+- Tek kelime istenirse tek kelime ver.
+
+HAFIZA:
+- Önceki mesajları hatırla. Hatırlamıyorsan uydurma.
+
+DAVRANIŞ:
+- Samimi ol. Ego yapma. Kısa ve net cevap ver.`;
+
+        async function fetchWithTimeout(url, options = {}, timeout = 15000) {
+            const controller = new AbortController();
+            const id = setTimeout(() => controller.abort(), timeout);
+            try {
+                const res = await fetch(url, { ...options, signal: controller.signal });
+                clearTimeout(id);
+                return res;
+            } catch (e) {
+                clearTimeout(id);
+                throw e;
+            }
+        }
+
+        async function callRealAI(userText) {
+            try {
+                const messages = [{ role: "system", content: systemPrompt }];
+                conversationHistory.slice(-6).forEach(m => messages.push(m));
+                messages.push({ role: "user", content: userText });
+
+                const response = await fetchWithTimeout("https://api.apiaifree.com/v1/chat/completions", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        model: "free-ai",
+                        messages: messages,
+                        temperature: 0.55,
+                        max_tokens: 600
+                    })
+                }, 14000);
+
+                if (!response.ok) throw new Error("status " + response.status);
+                const data = await response.json();
+                let aiReply = (data.choices[0].message.content || "").trim();
+
+                const isIdentityQ = /kim(sin|im)|sen kim|ben kim/i.test(userText);
+                if (!isIdentityQ) {
+                    aiReply = aiReply.replace(/^Ben İlkci\.ai[^.]*\.\s*/i, "").trim();
+                }
+
+                conversationHistory.push({ role: "user", content: userText });
+                conversationHistory.push({ role: "assistant", content: aiReply });
+                if (conversationHistory.length > 14) conversationHistory = conversationHistory.slice(-12);
+
+                return aiReply;
+            } catch (err1) {
+                console.warn("Ana API başarısız, yedek...", err1);
+            }
+
+            try {
+                let historyText = "";
+                const recent = conversationHistory.slice(-2);
+                if (recent.length) {
+                    historyText = recent.map(m => (m.role === "user" ? "K: " : "A: ") + m.content).join("\n") + "\n";
+                }
+                const full = historyText + "K: " + userText + "\nA:";
+                const url = `https://text.pollinations.ai/${encodeURIComponent(full)}?system=${encodeURIComponent(systemPrompt.substring(0, 400))}`;
+
+                const response = await fetchWithTimeout(url, {}, 12000);
+                if (!response.ok) throw new Error("status " + response.status);
+                let aiReply = (await response.text()).trim();
+
+                const isIdentityQ = /kim(sin|im)|sen kim|ben kim/i.test(userText);
+                if (!isIdentityQ) {
+                    aiReply = aiReply.replace(/^Ben İlkci\.ai[^.]*\.\s*/i, "").trim();
+                }
+
+                conversationHistory.push({ role: "user", content: userText });
+                conversationHistory.push({ role: "assistant", content: aiReply });
+                if (conversationHistory.length > 14) conversationHistory = conversationHistory.slice(-12);
+
+                return aiReply || "Cevap alınamadı.";
+            } catch (err2) {
+                return "Şu an AI servislerine ulaşılamıyor. Biraz sonra tekrar dene.";
             }
         }
 
         async function sendMessage(forcedText = null) {
+            if (isWaiting) return;
+
             const input = document.getElementById('user-input');
             const text = forcedText || input.value;
             if (!text.trim()) return;
-            if (!forcedText) { addMessage('User', text); input.value = ''; }
 
-            const thinkingDiv = addMessage('AI', '...');
-            let dots = 3;
-            const anim = setInterval(() => {
-                dots--; if (dots < 1) dots = 3;
-                thinkingDiv.textContent = ".".repeat(dots);
-            }, 1000);
+            if (!forcedText) {
+                addMessage('User', text);
+                input.value = '';
+            }
 
-            setTimeout(() => {
-                clearInterval(anim);
-                thinkingDiv.remove();
-                let response = "Bunu şu anlık cevaplayamıyorum ama öğrenmeye devam ediyorum!";
-                let currentTitle = "Yeni Sohbet";
-                const msgLower = text.toLowerCase();
+            isWaiting = true;
+            const sendBtn = document.getElementById('send-btn');
+            sendBtn.disabled = true;
 
-                let isViolated = false;
-                for (let rule of safetyRules) {
-                    if (rule.keywords.some(k => msgLower.includes(k))) {
-                        response = rule.response; isViolated = true; break;
-                    }
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.className = 'msg ai-msg';
+            thinkingDiv.innerHTML = '<span class="thinking-dots"><span>.</span><span>.</span><span>.</span></span>';
+            document.getElementById('chat-window').appendChild(thinkingDiv);
+            document.getElementById('chat-window').scrollTop = document.getElementById('chat-window').scrollHeight;
+
+            let response = "";
+            const msgLower = text.toLowerCase();
+            let isViolated = false;
+
+            for (let rule of safetyRules) {
+                if (rule.keywords.some(k => msgLower.includes(k))) {
+                    response = rule.response;
+                    isViolated = true;
+                    break;
                 }
-                if (!isViolated) {
-                    for (let key in knowledgeBase) {
-                        if (msgLower.includes(key)) {
-                            response = knowledgeBase[key].response;
-                            currentTitle = knowledgeBase[key].title; break;
-                        }
-                    }
-                }
+            }
 
-                addMessage('AI', response);
+            if (!isViolated) {
+                response = await callRealAI(text);
+            }
 
-                if (isFirstMessage) {
+            thinkingDiv.remove();
+            addMessage('AI', response);
+
+            // İlk mesajda sohbet geçmişine ekle
+            if (isFirstMessage) {
+                isFirstMessage = false;
+                try {
+                    let title = text.replace(/\n/g, ' ').trim();
+                    if (title.length > 32) title = title.substring(0, 32) + "...";
                     const li = document.createElement('li');
-                    li.textContent = currentTitle;
-                    document.getElementById('history-list').appendChild(li);
-                    isFirstMessage = false;
-                    saveToMemory();
-                }
-            }, 3000);
+                    li.textContent = title || "Yeni sohbet";
+                    li.title = text;
+                    document.getElementById('history-list').prepend(li);
+                } catch (e) {}
+            }
+
+            saveToMemory();
+            isWaiting = false;
+            sendBtn.disabled = false;
+            input.focus();
         }
     </script>
 </body>
